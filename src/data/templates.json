@@ -312,6 +312,14 @@
     "isVideo": true
   },
   {
+    "id": "video-invitation-7",
+    "title": "Video Invitation 5",
+    "category": "video-invitations",
+    "description": "A dreamy riverside video invitation scene.",
+    "image": "assets/video_invitation_7.mp4",
+    "isVideo": true
+  },
+  {
     "id": "invitation-card-1",
     "title": "Invitation Card 1",
     "category": "invitation cards",
