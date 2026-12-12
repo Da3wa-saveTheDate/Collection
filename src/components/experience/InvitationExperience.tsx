@@ -84,7 +84,7 @@ export default function InvitationExperience() {
       wasPrice: premiumOfferActive ? premiumOffer.regularPrice : undefined,
       note: 'Our premium designs, with an opening reveal and enhanced personal touches.',
     },
-    { id: 'video', label: 'In motion', name: 'Video Invitation', price: 'EGP 1,400', note: 'A cinematic invitation with your names, details and music.' },
+    { id: 'video', label: 'In motion', name: 'Video Invitation', price: 'EGP 1,200', note: 'A cinematic invitation with your names, details and music.' },
   ];
 
   const show3D = support === 'on';
