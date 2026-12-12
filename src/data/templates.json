@@ -288,24 +288,8 @@
     "isVideo": true
   },
   {
-    "id": "video-invitation-2",
-    "title": "Video Invitation 2",
-    "category": "video-invitations",
-    "description": "Another stunning video invitation scene.",
-    "image": "assets/video_invitation_2.mp4",
-    "isVideo": true
-  },
-  {
-    "id": "video-invitation-3",
-    "title": "Video Invitation 3",
-    "category": "video-invitations",
-    "description": "An elegant third video invitation scene.",
-    "image": "assets/video_invitation.mp4",
-    "isVideo": true
-  },
-  {
     "id": "video-invitation-4",
-    "title": "Video Invitation 4",
+    "title": "Video Invitation 2",
     "category": "video-invitations",
     "description": "A romantic video invitation scene.",
     "image": "assets/video_invitation_4.mp4",
@@ -313,7 +297,7 @@
   },
   {
     "id": "video-invitation-5",
-    "title": "Video Invitation 5",
+    "title": "Video Invitation 3",
     "category": "video-invitations",
     "description": "A graceful video invitation scene.",
     "image": "assets/video_invitation_5.mp4",
@@ -321,7 +305,7 @@
   },
   {
     "id": "video-invitation-6",
-    "title": "Video Invitation 6",
+    "title": "Video Invitation 4",
     "category": "video-invitations",
     "description": "A charming video invitation scene.",
     "image": "assets/video_invitation_6.mp4",
