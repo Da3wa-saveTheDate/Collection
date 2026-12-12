@@ -45,7 +45,7 @@ const packageDetails: Record<InvitationPackage, PackageDetails> = {
   fan: { name: 'Fan Invitation', price: 'EGP 15 per piece', value: 15 },
   card: { name: 'Invitation Card', price: 'EGP 200', value: 200 },
   simple: { name: 'Simple Invitation', price: 'EGP 600', value: 600 },
-  video: { name: 'Video Invitation', price: 'EGP 1,400', value: 1400 },
+  video: { name: 'Video Invitation', price: 'EGP 1,200', value: 1200 },
 };
 
 export function getPackageDetails(packageName: InvitationPackage): PackageDetails {

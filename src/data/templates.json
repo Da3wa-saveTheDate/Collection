@@ -304,6 +304,22 @@
     "isVideo": true
   },
   {
+    "id": "video-invitation-4",
+    "title": "Video Invitation 4",
+    "category": "video-invitations",
+    "description": "A romantic video invitation scene.",
+    "image": "assets/video_invitation_4.mp4",
+    "isVideo": true
+  },
+  {
+    "id": "video-invitation-5",
+    "title": "Video Invitation 5",
+    "category": "video-invitations",
+    "description": "A graceful video invitation scene.",
+    "image": "assets/video_invitation_5.mp4",
+    "isVideo": true
+  },
+  {
     "id": "invitation-card-1",
     "title": "Invitation Card 1",
     "category": "invitation cards",
