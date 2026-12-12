@@ -320,6 +320,14 @@
     "isVideo": true
   },
   {
+    "id": "video-invitation-6",
+    "title": "Video Invitation 6",
+    "category": "video-invitations",
+    "description": "A charming video invitation scene.",
+    "image": "assets/video_invitation_6.mp4",
+    "isVideo": true
+  },
+  {
     "id": "invitation-card-1",
     "title": "Invitation Card 1",
     "category": "invitation cards",
