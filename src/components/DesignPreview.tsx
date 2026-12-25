@@ -6,7 +6,7 @@
  * tap; the order button always names this exact design.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Clock3, ExternalLink, MessageCircle, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock3, ExternalLink, Maximize2, MessageCircle, X } from 'lucide-react';
 import { occasionLabel, templateUrl, thumbUrl, type InvitationType, type Template } from '../data/catalog';
 import { getOrderUrl, trackOrderStart } from '../lib/order';
 import { artworkGuard, isProtected } from '../lib/protection';
@@ -29,8 +29,9 @@ type Props = {
 export default function DesignPreview({ template, type, position, total, onClose, onStep }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ scale: 0, height: PHONE.height });
+  const [fit, setFit] = useState({ scale: 0, width: PHONE.width, height: PHONE.height });
   const [loadedId, setLoadedId] = useState<string>();
+  const [expandedId, setExpandedId] = useState<string>();
 
   // Open / close the native dialog with the selection, and hold the page still behind it.
   useLayoutEffect(() => {
@@ -47,9 +48,11 @@ export default function DesignPreview({ template, type, position, total, onClose
     const screen = screenRef.current;
     if (!screen || !template) return;
     const observer = new ResizeObserver(([entry]) => {
-      const scale = entry.contentRect.width / PHONE.width;
+      const { width } = entry.contentRect;
+      // Full screen on a computer: show the design at its real size instead of enlarging the phone.
+      const scale = width > 600 ? 1 : width / PHONE.width;
       // Fill the frame exactly, even where its proportions differ slightly from the phone's.
-      setFit({ scale, height: scale > 0 ? entry.contentRect.height / scale : PHONE.height });
+      setFit({ scale, width: scale > 0 ? width / scale : PHONE.width, height: scale > 0 ? entry.contentRect.height / scale : PHONE.height });
     });
     observer.observe(screen);
     return () => observer.disconnect();
@@ -57,14 +60,19 @@ export default function DesignPreview({ template, type, position, total, onClose
 
   const selection = template ? { template: template.title, category: template.category } : undefined;
   const occasion = template ? occasionLabel(template) : undefined;
+  const guarded = Boolean(template && isProtected(template.id));
+  const expanded = Boolean(template && expandedId === template.id);
+  const trackOpened = () => template && trackEvent('template_opened', { template: template.id, category: template.category, location: 'showcase_preview' });
+  /** Leaves full screen first, then closes the preview. */
+  const dismiss = () => { setExpandedId(undefined); if (!expanded) onClose(); };
   const loaded = template ? loadedId === template.id : false;
 
   return (
     <dialog
       ref={dialogRef}
-      className="preview"
+      className={expanded ? 'preview preview--full' : 'preview'}
       aria-labelledby="preview-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
       onKeyDown={(event) => {
         // Arrow keys inside the video player seek the video instead.
@@ -75,13 +83,13 @@ export default function DesignPreview({ template, type, position, total, onClose
     >
       {template && selection && (
         <div className="preview__panel">
-          <button type="button" className="preview__close" onClick={onClose} aria-label="Close preview">
+          <button type="button" className="preview__close" onClick={dismiss} aria-label={expanded ? 'Leave full screen' : 'Close preview'}>
             <X size={20} aria-hidden="true" />
           </button>
 
           {/* Phone */}
           <div className="preview__stage">
-            <div className="preview__phone" {...(isProtected(template.id) && artworkGuard)}>
+            <div className="preview__phone" {...(guarded && artworkGuard)}>
               <div ref={screenRef} className="preview__screen" style={{ backgroundImage: `url(${thumbUrl(template)})` }}>
                 {template.isVideo ? (
                   <>
@@ -91,17 +99,17 @@ export default function DesignPreview({ template, type, position, total, onClose
                       src={templateUrl(template)}
                       poster={thumbUrl(template)}
                       controls
-                      controlsList={isProtected(template.id) ? 'nodownload' : undefined}
+                      controlsList={guarded ? 'nodownload' : undefined}
                       playsInline
                       preload="metadata"
                     />
                     {/* Designs with a page bring their own watermark (public/protect.js). */}
-                    {isProtected(template.id) && (
+                    {guarded && (
                       <div className="preview__watermark" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}watermark.svg)` }} aria-hidden="true" />
                     )}
                   </>
                 ) : fit.scale > 0 && (
-                  <div className="preview__viewport" style={{ width: PHONE.width, height: fit.height, transform: `scale(${fit.scale})` }}>
+                  <div className="preview__viewport" style={{ width: fit.width, height: fit.height, transform: `scale(${fit.scale})` }}>
                     <iframe
                       key={template.id}
                       src={templateUrl(template)}
@@ -169,15 +177,16 @@ export default function DesignPreview({ template, type, position, total, onClose
                     <button type="button" onClick={() => onStep(1)} aria-label="Next design"><ChevronRight size={18} aria-hidden="true" /></button>
                   </div>
                 )}
-                <a
-                  className="preview__full"
-                  href={templateUrl(template)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('template_opened', { template: template.id, category: template.category, location: 'showcase_preview' })}
-                >
-                  Open full screen <ExternalLink size={14} aria-hidden="true" />
-                </a>
+                {/* A protected design fills this page instead of opening its own; videos have the player's button. */}
+                {guarded ? !template.isVideo && (
+                  <button type="button" className="preview__full" onClick={() => { setExpandedId(template.id); trackOpened(); }}>
+                    View full screen <Maximize2 size={14} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <a className="preview__full" href={templateUrl(template)} target="_blank" rel="noopener noreferrer" onClick={trackOpened}>
+                    Open full screen <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
           </div>

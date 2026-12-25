@@ -30,13 +30,14 @@ export default function Footer() {
               <li><a href="#designs" className="hover:text-brand-accent transition-colors">All Designs</a></li>
               <li><a href="#pricing" className="hover:text-brand-accent transition-colors">Prices</a></li>
               <li><a href="#personalise" className="hover:text-brand-accent transition-colors">Try Your Names on an Invitation</a></li>
+              <li><a href={`${import.meta.env.BASE_URL}copyright/`} className="hover:text-brand-accent transition-colors">Copyright &amp; Reporting a Copy</a></li>
             </ul>
           </div>
           
         </div>
         
         <div className="pt-8 border-t border-brand-dark/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-brand-dark/50 font-light">
-          <p>© {new Date().getFullYear()} Ajwaa. All rights reserved. <a href={`${import.meta.env.BASE_URL}copyright/`} className="underline underline-offset-4 hover:text-brand-dark transition-colors">Copyright</a></p>
+          <p>© {new Date().getFullYear()} Ajwaa. All rights reserved.</p>
           <p>All orders delivered within 72 hours.</p>
         </div>
       </div>

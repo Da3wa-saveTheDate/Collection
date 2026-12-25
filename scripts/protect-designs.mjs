@@ -8,7 +8,8 @@
  * copyright notice and is listed on the public copyright page.
  *
  * For each design this writes a block into its <head> (copyright notice, its own
- * fingerprint, and protect.js), then rebuilds public/copyright/index.html.
+ * fingerprint, and protect.js), then rebuilds public/copyright/index.html and the
+ * list of guarded paths in middleware.js.
  * Run `npm run thumbs` afterwards to watermark the thumbnails. Safe to re-run.
  */
 import { execFileSync } from 'node:child_process';
@@ -50,7 +51,14 @@ for (const [id, { fingerprint }] of Object.entries(list)) {
   writeFileSync(page, html.replace(/[ \t]*<\/head>/i, (end) => lines.join(newline) + newline + end));
 }
 
+const videos = Object.fromEntries(templates.filter(({ id, isVideo }) => list[id] && isVideo).map(({ id, image }) => [`/${image}`, id]));
+const folders = Object.keys(list).filter((id) => existsSync(path.join(root, 'public', id))).map((id) => `/${id}(.*)`);
+const middlewareFile = path.join(root, 'middleware.js');
+writeFileSync(middlewareFile, readFileSync(middlewareFile, 'utf8').replace(/(\/\/ <protected>\r?\n)[\s\S]*?(\/\/ <\/protected>)/, (_, start, end) =>
+  `${start}export const config = { matcher: ${JSON.stringify([...folders, ...Object.keys(videos)], null, 2)} };\nconst videos = ${JSON.stringify(videos, null, 2)};\n${end}`));
+
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+const report = (message) => `https://wa.me/201042353785?text=${encodeURIComponent(message)}`;
 const rows = templates.filter(({ id }) => list[id]).map(({ id, title }) =>
   `      <li><span>${escape(title)}</span><code>${list[id].fingerprint}</code></li>`).join('\n');
 writeFileSync(path.join(root, 'public/copyright/index.html'), `<!doctype html>
@@ -81,12 +89,27 @@ writeFileSync(path.join(root, 'public/copyright/index.html'), `<!doctype html>
   <h1>Copyright</h1>
   <p>The designs listed on this page belong to Ajwaa: their artwork, layout, animation and code. Please don’t copy, download, rebuild or resell them, in whole or in part, without our written permission. That includes using automated or AI tools to recreate them.</p>
   <p>Each design carries its own fingerprint, shown beside its name, so a copy can be traced back to the original.</p>
-  <h2>Seen a copy, or your own work?</h2>
-  <p>If you find one of these designs somewhere else, or believe something on our site belongs to you, <a href="https://wa.me/201042353785">message us on WhatsApp</a> with the link and a screenshot.</p>
+  <p>We also ask crawlers not to collect this site’s content for training AI.</p>
+  <h2>Report a copy, or your own work</h2>
+  <p>If you find one of these designs somewhere else, or believe something on our site belongs to you, <a href="${report('Hello Ajwaa, I would like to report a copyright issue.')}">message us on WhatsApp</a>. Please include:</p>
+  <ol>
+    <li>The exact link where it appears.</li>
+    <li>What was copied, with a screenshot if you can.</li>
+    <li>For your own work: a link or file showing the original.</li>
+    <li>Your name and the best way to reach you.</li>
+  </ol>
   <section lang="ar" dir="rtl">
     <h2>حقوق الملكية</h2>
     <p>التصميمات المذكورة في هذه الصفحة ملك لأجواء: الرسومات والتنسيق والحركة والكود. يُرجى عدم نسخها أو تحميلها أو إعادة بنائها أو بيعها، كليًا أو جزئيًا، دون إذن كتابي منّا، ويشمل ذلك استخدام أدوات آلية أو أدوات ذكاء اصطناعي لتقليدها.</p>
-    <p>لو وجدت نسخة من أحد هذه التصميمات، أو رأيت أن شيئًا في موقعنا يخصّك، <a href="https://wa.me/201042353785">راسلنا على واتساب</a> مع الرابط وصورة للشاشة.</p>
+    <p>لكل تصميم بصمة خاصة تظهر بجانب اسمه، لنتمكن من إرجاع أي نسخة إلى أصلها. ونطلب من برامج الزحف عدم جمع محتوى الموقع لتدريب الذكاء الاصطناعي.</p>
+    <h2>الإبلاغ عن نسخة، أو عن عمل يخصّك</h2>
+    <p>إذا وجدت أحد هذه التصميمات في مكان آخر، أو رأيت أن شيئًا في موقعنا يخصّك، <a href="${report('مرحبًا أجواء، أود الإبلاغ عن مشكلة حقوق ملكية.')}">راسلنا على واتساب</a>، واذكر في رسالتك:</p>
+    <ol>
+      <li>الرابط الذي يظهر فيه المحتوى.</li>
+      <li>ما الذي تم نسخه، مع صورة للشاشة إن أمكن.</li>
+      <li>إذا كان العمل يخصّك: رابط أو ملف يوضح الأصل.</li>
+      <li>اسمك وأفضل طريقة للتواصل معك.</li>
+    </ol>
   </section>
   <h2>Protected designs</h2>
   <ul class="designs">

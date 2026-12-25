@@ -1,6 +1,7 @@
 /**
  * Showcase protection for Ajwaa's own designs: a watermark over the page, and
- * no saving, dragging or long-pressing of its artwork.
+ * no saving, dragging or long-pressing of its artwork. The design opens only
+ * inside the gallery's preview, so a direct link leads there.
  *
  * `npm run protect` adds this to a design's <head>. Delete that whole
  * "ajwaa:protect" block from a customer's finished invitation.
@@ -9,8 +10,18 @@
   if (window.__ajwaaProtect) return;
   window.__ajwaaProtect = true;
 
+  var home = new URL('.', document.currentScript.src);
+  var inGallery = false;
+  try { inGallery = window.top !== window.self && window.top.location.origin === location.origin; } catch { /* framed by another site */ }
+  if (!inGallery) {
+    var id = location.pathname.slice(home.pathname.length).split('/')[0];
+    document.documentElement.style.display = 'none';
+    location.replace(home.href + '?design=' + encodeURIComponent(id));
+    return;
+  }
+
   var ARTWORK = 'img, picture, video, canvas, svg';
-  var watermark = new URL('watermark.svg', document.currentScript.src).href;
+  var watermark = new URL('watermark.svg', home).href;
 
   var style = document.createElement('style');
   style.textContent =

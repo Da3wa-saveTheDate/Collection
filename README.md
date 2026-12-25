@@ -18,14 +18,15 @@ Prices live in `src/lib/order.ts`; the wording of each invitation type lives in 
 ## Protection
 
 Designs listed in `src/data/protected-designs.json` carry an Ajwaa watermark, block saving and dragging of
-their artwork, and have a fingerprint listed on `/copyright/`. Only add designs Ajwaa made or holds the rights to.
+their artwork, and have a fingerprint listed on `/copyright/`. They open only inside the gallery's preview: a direct
+link goes to `/?design=<id>` (`public/protect.js`, and on Vercel also `middleware.js`). Only add designs Ajwaa made or holds the rights to.
 When you deliver one to a customer, delete the `ajwaa:protect` block from its `<head>`.
 
 ## Checks
 
 `npm run build`, then `npx vite preview --host 127.0.0.1 --port 4173 --strictPort` and, in another terminal,
-`npm run test:gallery`, `npm run test:protection`, `npm run test:experience` and `node tests/hero-visuals.mjs`.
-`npm run test:telemetry` and `npm run test:telemetry:browser` need no server.
+`npm run test:gallery`, `npm run test:experience` and `node tests/hero-visuals.mjs`.
+`npm run test:telemetry`, `npm run test:telemetry:browser` and `npm run test:protection` need no server.
 
 ---
 

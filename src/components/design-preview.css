@@ -195,6 +195,7 @@ html.preview-open { overflow: hidden; }
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 4px;
+  cursor: pointer;
 }
 .preview__full:hover { color: #8c7457; }
 
@@ -234,6 +235,21 @@ html.preview-open { overflow: hidden; }
   .preview__features svg { flex: none; margin-top: 2px; color: #9a7544; }
   .preview__note { display: block; font-size: 12px; color: rgba(44, 43, 41, 0.6); text-align: center; }
 }
+
+/* --- Full screen (protected designs stay inside the page) ----------------- */
+.preview--full .preview__phone {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100vw; /* the page keeps a gutter for its scrollbar */
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 0;
+}
+.preview--full .preview__screen { border-radius: 0; }
+.preview--full .preview__close { position: fixed; top: 12px; left: 12px; right: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .preview__panel { animation: none; }
