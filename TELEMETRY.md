@@ -8,7 +8,10 @@ compare device types. WhatsApp clicks are inquiry intent, not completed sales.
 Historical setup visits are included; use dates after deployment for a business baseline.
 
 Sentry's `javascript-react` project receives sampled page-load traces (5%) and
-errors tagged with the deployment commit SHA. Source maps still require the
+errors tagged with a release ID: the first 12 characters of the SHA-256 of the
+deployment commit SHA, so the live site does not point to its repository. To find
+a commit's ID, run `printf %s "$(git rev-parse <commit>)" | sha256sum | cut -c1-12`
+in Git Bash. Source maps still require the
 private build credentials below. No paid upgrade was enabled.
 
 LCP, INP, and CLS are measured on 10% of page loads and sent as `web_vital` events
@@ -22,7 +25,7 @@ Small samples should not be used to claim an improvement.
 
 `VITE_SENTRY_TRACES_SAMPLE_RATE` and `VITE_PERFORMANCE_SAMPLE_RATE` accept 0–1;
 zero disables the corresponding collection. `VITE_APP_RELEASE` overrides the
-default Vercel/GitHub commit SHA. Changes require a new build.
+default release ID. Changes require a new build.
 
 The optional Vercel Speed Insights component uses the same 10% rate, independently
 sampled, and removes query strings/fragments. Its free dashboard provides an
