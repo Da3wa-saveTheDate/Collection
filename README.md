@@ -11,12 +11,20 @@ what it is → how it works → choose a design → prices → try your names on
 3. Optional: save a phone screenshot of the design as `thumb-sources/<id>.webp` to control its thumbnail.
 4. Run `npm run thumbs` to rebuild the gallery thumbnails in `public/thumbs/`.
 
+5. If Ajwaa made the design, protect it: `npm run protect -- <id>`, then `npm run thumbs` again.
+
 Prices live in `src/lib/order.ts`; the wording of each invitation type lives in `src/data/catalog.ts`.
+
+## Protection
+
+Designs listed in `src/data/protected-designs.json` carry an Ajwaa watermark, block saving and dragging of
+their artwork, and have a fingerprint listed on `/copyright/`. Only add designs Ajwaa made or holds the rights to.
+When you deliver one to a customer, delete the `ajwaa:protect` block from its `<head>`.
 
 ## Checks
 
 `npm run build`, then `npx vite preview --host 127.0.0.1 --port 4173 --strictPort` and, in another terminal,
-`npm run test:gallery`, `npm run test:experience` and `node tests/hero-visuals.mjs`.
+`npm run test:gallery`, `npm run test:protection`, `npm run test:experience` and `node tests/hero-visuals.mjs`.
 `npm run test:telemetry` and `npm run test:telemetry:browser` need no server.
 
 ---

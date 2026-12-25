@@ -11,6 +11,7 @@ import { Check, Clock3, Eye, MessageCircle, Play } from 'lucide-react';
 import DesignPreview from '../DesignPreview';
 import { occasionLabel, thumbUrl, type InvitationType, type Template } from '../../data/catalog';
 import { getOrderUrl, trackOrderStart, type InvitationPackage } from '../../lib/order';
+import { artworkGuard, isProtected } from '../../lib/protection';
 import { trackEvent } from '../../lib/telemetry';
 
 type Props = {
@@ -123,7 +124,7 @@ export default function Showcase({ types, activeType, onTypeChange }: Props) {
             {designs.map((template, index) => {
               const occasion = active.id === 'standard' ? occasionLabel(template) : undefined;
               return (
-                <li key={template.id}>
+                <li key={template.id} {...(isProtected(template.id) && artworkGuard)}>
                   <button
                     type="button"
                     onClick={() => open(template)}

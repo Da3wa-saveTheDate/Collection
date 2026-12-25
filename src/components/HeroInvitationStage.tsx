@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { ErrorBoundary } from '@sentry/react';
+import { artworkGuard } from '../lib/protection';
 import './hero-invitation-stage.css';
 
 const RibbonField = lazy(() => import('./threeui/RibbonFieldBackground'));
@@ -31,7 +32,7 @@ export default function HeroInvitationStage() {
       </div>
       <div className="invitation-stage__eyebrow"><span />THE AJWAA COLLECTION<span /></div>
       <div className="invitation-stage__halo" aria-hidden="true" />
-      <div className="invitation-stage__cards">
+      <div className="invitation-stage__cards" {...artworkGuard}>
         <div className="invitation-stage__card invitation-stage__card--left">
           <img src={`${import.meta.env.BASE_URL}desert-rose/images/hero.webp`} alt="Desert Rose invitation preview" width="240" height="420" />
           <span>Desert Rose</span>
