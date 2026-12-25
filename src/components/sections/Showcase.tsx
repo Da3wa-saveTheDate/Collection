@@ -18,16 +18,18 @@ type Props = {
   types: InvitationType[];
   activeType: InvitationPackage;
   onTypeChange: (type: InvitationPackage) => void;
+  /** A design to open straight away, from the page's address. */
+  linked?: Template;
 };
 
 /** Marks the history entry added while the preview is open, so Back closes it. */
 const HISTORY_FLAG = 'ajwaaPreview';
 
-export default function Showcase({ types, activeType, onTypeChange }: Props) {
+export default function Showcase({ types, activeType, onTypeChange, linked }: Props) {
   const tabs = types.filter((type) => type.designs.length > 0);
   const active = tabs.find((type) => type.id === activeType) ?? tabs[0];
   const designs = active.designs;
-  const [selected, setSelected] = useState<Template | null>(null);
+  const [selected, setSelected] = useState<Template | null>(linked ?? null);
 
   // The phone's Back button closes the preview instead of leaving the page.
   useEffect(() => {
@@ -35,6 +37,16 @@ export default function Showcase({ types, activeType, onTypeChange }: Props) {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  // Tidy the address, so closing the preview leaves the plain gallery behind it.
+  useEffect(() => {
+    if (!linked || window.history.state?.[HISTORY_FLAG]) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('design');
+    window.history.replaceState(null, '', url);
+    window.history.pushState({ [HISTORY_FLAG]: true }, '');
+    trackEvent('template_previewed', { template: linked.id, category: linked.category });
+  }, [linked]);
 
   const open = (template: Template) => {
     setSelected(template);

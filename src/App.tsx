@@ -9,7 +9,7 @@ import InvitationExperience from './components/experience/InvitationExperience';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import SupportChat from './components/SupportChat';
 import { getInvitationTypes, templates } from './data/catalog';
-import type { InvitationPackage } from './lib/order';
+import { getSuggestedPackage, type InvitationPackage } from './lib/order';
 
 /**
  * One page, one journey:
@@ -18,8 +18,13 @@ import type { InvitationPackage } from './lib/order';
 function App() {
   useScrollReveal();
   const types = useMemo(() => getInvitationTypes(), []);
+  // /?design=<id> opens that design's preview; direct links to a protected design land here.
+  const [linked] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('design');
+    return templates.find((template) => template.id === id);
+  });
   // The gallery tab; the price list can switch it ("See 11 designs").
-  const [activeType, setActiveType] = useState<InvitationPackage>('premium');
+  const [activeType, setActiveType] = useState<InvitationPackage>(linked ? getSuggestedPackage(linked.category) : 'premium');
 
   return (
     <div className="min-h-screen flex flex-col font-sans text-brand-dark overflow-x-clip">
@@ -27,7 +32,7 @@ function App() {
       <main className="flex-grow">
         <Hero designCount={templates.length} />
         <Process />
-        <Showcase types={types} activeType={activeType} onTypeChange={setActiveType} />
+        <Showcase types={types} activeType={activeType} onTypeChange={setActiveType} linked={linked} />
         <Pricing types={types} onSeeDesigns={setActiveType} />
         <InvitationExperience />
       </main>
