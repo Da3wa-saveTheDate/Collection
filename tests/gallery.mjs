@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import puppeteer from 'puppeteer';
+
+const videoDesigns = JSON.parse(readFileSync('src/data/templates.json', 'utf8')).filter(({ category }) => category === 'video-invitations').length;
 
 // Run against a local production preview: node tests/gallery.mjs
 // Set SHOTS=<folder> to also save screenshots of each step.
@@ -92,7 +95,7 @@ try {
     await page.evaluate(() => [...document.querySelectorAll('#pricing a[href="#designs"]')].find(link => link.closest('li').textContent.includes('Video Invitation')).click());
     await wait(300);
     assert.equal(await page.$eval('#designs-tab-video', tab => tab.getAttribute('aria-selected')), 'true');
-    assert.equal(await page.$$eval('#designs-panel li button', cards => cards.length), 3);
+    assert.equal(await page.$$eval('#designs-panel li button', cards => cards.length), videoDesigns);
     // Video designs show a poster and only download the video when opened.
     assert.equal(await page.$('#designs-panel video'), null);
     await page.click('#designs-panel li button');

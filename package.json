@@ -12,6 +12,8 @@
     "test:experience": "node tests/experience-visuals.mjs",
     "test:gallery": "node tests/gallery.mjs",
     "thumbs": "node scripts/build-thumbs.mjs",
+    "protect": "node scripts/protect-designs.mjs",
+    "test:protection": "node tests/protection.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
         
         <div className="pt-8 border-t border-brand-dark/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-brand-dark/50 font-light">
-          <p>© {new Date().getFullYear()} Ajwaa. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Ajwaa. All rights reserved. <a href={`${import.meta.env.BASE_URL}copyright/`} className="underline underline-offset-4 hover:text-brand-dark transition-colors">Copyright</a></p>
           <p>All orders delivered within 72 hours.</p>
         </div>
       </div>

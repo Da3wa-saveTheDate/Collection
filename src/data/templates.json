@@ -98,6 +98,13 @@
     "image": "theme-green-wedding/assets/images/og-preview.png"
   },
   {
+    "id": "winter-palace",
+    "title": "Winter Palace",
+    "category": "premium-wedding",
+    "description": "Blue velvet curtains part on an embroidered palace under falling snow, in English and Arabic.",
+    "image": "winter-palace/assets/palace.jpg"
+  },
+  {
     "id": "celestial-love",
     "title": "Celestial Love",
     "category": "wedding",

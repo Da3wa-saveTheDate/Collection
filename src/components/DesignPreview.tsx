@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock3, ExternalLink, MessageCircle, X } from 'lucide-react';
 import { occasionLabel, templateUrl, thumbUrl, type InvitationType, type Template } from '../data/catalog';
 import { getOrderUrl, trackOrderStart } from '../lib/order';
+import { artworkGuard, isProtected } from '../lib/protection';
 import { trackEvent } from '../lib/telemetry';
 import './design-preview.css';
 
@@ -80,18 +81,25 @@ export default function DesignPreview({ template, type, position, total, onClose
 
           {/* Phone */}
           <div className="preview__stage">
-            <div className="preview__phone">
+            <div className="preview__phone" {...(isProtected(template.id) && artworkGuard)}>
               <div ref={screenRef} className="preview__screen" style={{ backgroundImage: `url(${thumbUrl(template)})` }}>
                 {template.isVideo ? (
-                  <video
-                    key={template.id}
-                    className="preview__video"
-                    src={templateUrl(template)}
-                    poster={thumbUrl(template)}
-                    controls
-                    playsInline
-                    preload="metadata"
-                  />
+                  <>
+                    <video
+                      key={template.id}
+                      className="preview__video"
+                      src={templateUrl(template)}
+                      poster={thumbUrl(template)}
+                      controls
+                      controlsList={isProtected(template.id) ? 'nodownload' : undefined}
+                      playsInline
+                      preload="metadata"
+                    />
+                    {/* Designs with a page bring their own watermark (public/protect.js). */}
+                    {isProtected(template.id) && (
+                      <div className="preview__watermark" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}watermark.svg)` }} aria-hidden="true" />
+                    )}
+                  </>
                 ) : fit.scale > 0 && (
                   <div className="preview__viewport" style={{ width: PHONE.width, height: fit.height, transform: `scale(${fit.scale})` }}>
                     <iframe

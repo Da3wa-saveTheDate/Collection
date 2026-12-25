@@ -11,6 +11,8 @@
  *   2. a frame of the video, for video designs (needs ffmpeg on the PATH);
  *   3. the design's `image` in templates.json.
  *
+ * Designs in src/data/protected-designs.json get the Ajwaa watermark on top.
+ *
  * Re-run after adding or changing a design.
  */
 import { execFileSync } from 'node:child_process';
@@ -21,6 +23,8 @@ import sharp from 'sharp';
 
 const root = path.resolve(import.meta.dirname, '..');
 const templates = JSON.parse(readFileSync(path.join(root, 'src/data/templates.json'), 'utf8'));
+const protectedDesigns = JSON.parse(readFileSync(path.join(root, 'src/data/protected-designs.json'), 'utf8'));
+const watermark = await sharp(path.join(root, 'public/watermark.svg')).png().toBuffer();
 const outDir = path.join(root, 'public/thumbs');
 const sourceDir = path.join(root, 'thumb-sources');
 const WIDTH = 420;
@@ -43,7 +47,8 @@ for (const template of templates) {
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(VIDEO_FRAME_AT), '-i', source, '-frames:v', '1', frame]);
       input = frame;
     }
-    await sharp(input).resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' }).webp({ quality: 76 }).toFile(target);
+    await sharp(input).resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
+      .composite(template.id in protectedDesigns ? [{ input: watermark, tile: true }] : []).webp({ quality: 76 }).toFile(target);
     if (frame) rmSync(frame, { force: true });
     console.log(`ok    ${template.id}`);
   } catch (error) {
